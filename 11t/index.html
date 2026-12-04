@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" style="--preview-w: 397.0068493150685px; --preview-h: 834px; --preview-cinema-w: 935px; --preview-cinema-h: 525.9375px; --s: 1.0101781170483461; --reader-w: 392.99999999999994px; --reader-h: 825.5969773299747px;"><head>
+<!doctype html><html lang="ko" style="--preview-w: 202.54965753424656px; --preview-h: 425.5px; --preview-cinema-w: 756.4444444444445px; --preview-cinema-h: 425.5px; --s: 0.5165394402035624; --reader-w: 393px; --reader-h: 822.7832512315271px;"><head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
         <title>iPhone 잠금화면 · 카카오톡</title>
@@ -1112,7 +1112,7 @@ function playButtonSound(){
  source.start(0,sound.offset);
 }
 window.addEventListener('load',prepareButtonSound,{once:true});
-function playIncomingSound(kind,loop=false,onError){
+function playIncomingSound(kind,loop=false,onError,onPlaying){
  if(kind==='button')return playButtonSound();
  const source=authorConfig.incomingSounds?.[kind]?.audio;
  if(!source)return;
@@ -1121,7 +1121,7 @@ function playIncomingSound(kind,loop=false,onError){
  if(player.getAttribute('src')!==source)player.src=source;
  player.currentTime=0;
  player.loop=loop;
- player.play().catch(error=>onError?.(error));
+ player.play().then(()=>onPlaying?.(),error=>onError?.(error));
  return player;
 }
 function pushKakaoNotification(r,message){
@@ -3320,6 +3320,7 @@ function showGameTitle(config,preview=false,onContinue,{fromScene=false}={}){
  for(const [element] of blocked)element.inert=true;
  screen.append(layer);start.focus({preventScroll:true});
  let modal=null,leaving=false,previewClose=null,soundEntry=null;
+ let waitingForTitleSound=Boolean(authorConfig.incomingSounds?.call?.audio),soundTimer=null;
  const closeModal=()=>{
   modal?.remove();modal=null;art.inert=false;
   if(previewClose)previewClose.hidden=false;
@@ -3327,7 +3328,7 @@ function showGameTitle(config,preview=false,onContinue,{fromScene=false}={}){
  };
  const leave=()=>{
   if(leaving)return;
-  leaving=true;start.disabled=true;layer.classList.add('is-leaving');
+  leaving=true;clearTimeout(soundTimer);start.disabled=true;layer.classList.add('is-leaving');
   setTimeout(()=>{
    layer.remove();
    for(const [element,inert] of blocked)element.inert=inert;
@@ -3353,24 +3354,46 @@ function showGameTitle(config,preview=false,onContinue,{fromScene=false}={}){
   previewClose.onclick=leave;layer.append(previewClose);
  }
  start.onclick=()=>{
-  if(leaving||modal||soundEntry)return;
+  if(leaving||modal||waitingForTitleSound)return;
   playIncomingSound('button');
   if(config.mode==='free')showPostype();else leave();
  };
- playIncomingSound('call',false,error=>{
-  if(error.name!=='NotAllowedError'||!layer.isConnected||leaving||modal)return;
-  art.style.visibility='hidden';art.inert=true;
-  soundEntry=el('button','game-title-sound-entry','소리 켜고 시작 화면 보기');
-  soundEntry.type='button';
-  soundEntry.onclick=()=>{
-   playIncomingSound('call');
-   soundEntry.remove();soundEntry=null;
-   art.style.removeProperty('visibility');art.inert=false;
+ if(waitingForTitleSound){
+  art.style.visibility='hidden';art.inert=true;start.disabled=true;
+  const showTitle=()=>{
+   if(!layer.isConnected||leaving)return;
+   clearTimeout(soundTimer);
+   soundEntry?.remove();soundEntry=null;waitingForTitleSound=false;
+   art.style.removeProperty('visibility');art.inert=false;start.disabled=false;
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    art.getAnimations().forEach(animation=>animation.cancel());
+    art.animate([{opacity:0},{opacity:1}],{duration:400,easing:'ease'});
+   }
    start.focus({preventScroll:true});
   };
-  layer.append(soundEntry);
-  soundEntry.focus({preventScroll:true});
- });
+  const revealAfterRingtoneLead=()=>{
+   if(!waitingForTitleSound||!layer.isConnected||leaving)return;
+   clearTimeout(soundTimer);
+   if(soundEntry)soundEntry.disabled=true;
+   soundTimer=setTimeout(showTitle,100);
+  };
+  const requireSoundTap=()=>{
+   if(!waitingForTitleSound||soundEntry||!layer.isConnected||leaving)return;
+   soundEntry=el('button','game-title-sound-entry','소리 켜고 시작 화면 보기');
+   soundEntry.type='button';
+   soundEntry.onclick=()=>{
+    soundEntry.disabled=true;
+    playIncomingSound('call',false,showTitle,revealAfterRingtoneLead);
+   };
+   layer.append(soundEntry);
+   soundEntry.focus({preventScroll:true});
+  };
+  soundTimer=setTimeout(requireSoundTap,1000);
+  playIncomingSound('call',false,error=>{
+   if(error.name==='NotAllowedError')requireSoundTap();
+   else if(error.name!=='AbortError')showTitle();
+  },revealAfterRingtoneLead);
+ }
  layer.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&(modal||preview)){
    event.preventDefault();event.stopPropagation();
