@@ -386,8 +386,8 @@ body:not(.reader-mode) .stage { width:var(--preview-w,393px)!important; height:v
             <div class="device">
                 <span class="side act" aria-hidden="true"></span><span class="side v1" aria-hidden="true"></span><span class="side v2" aria-hidden="true"></span>
                 <div class="screen" id="screen" data-state="lock">
-                    <div class="island" aria-hidden="true"></div>
-                    <div class="status" aria-hidden="true">
+                    <div class="island" aria-hidden="true" inert=""></div>
+                    <div class="status" aria-hidden="true" inert="">
                         <span><span id="sbTime">9:53</span><span class="carrier">SKT</span></span>
                         <span class="icons"> <svg width="18" height="12" viewBox="0 0 18 12">
                                 <rect x="0" y="8" width="3" height="4" rx="1"></rect>
@@ -400,9 +400,9 @@ body:not(.reader-mode) .stage { width:var(--preview-w,393px)!important; height:v
                                 <path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" opacity=".45"></path>
                             </svg> </span>
                     </div>
-                    <div class="wall custom-wallpaper" aria-hidden="true" style="background-image: url(&quot;images/phone-wallpaper.webp&quot;);"></div>
+                    <div class="wall custom-wallpaper" aria-hidden="true" style="background-image: url(&quot;images/phone-wallpaper.webp&quot;);" inert=""></div>
                     <!-- HOME -->
-                    <div class="home" id="home" aria-label="홈 화면">
+                    <div class="home" id="home" aria-label="홈 화면" inert="">
                         <div class="grid">
                             <div class="widget">
                                 <div class="wcard">
@@ -604,7 +604,7 @@ body:not(.reader-mode) .stage { width:var(--preview-w,393px)!important; height:v
                         </div>
                     </div>
                     <!-- KAKAOTALK -->
-                    <div class="kakao" id="kakao" role="dialog" aria-label="카카오톡">
+                    <div class="kakao" id="kakao" role="dialog" aria-label="카카오톡" inert="">
                         <div class="k-head">
                             <h1>채팅</h1>
                             <div class="acts" aria-hidden="true">
@@ -697,7 +697,7 @@ body:not(.reader-mode) .stage { width:var(--preview-w,393px)!important; height:v
                         <div class="toast" id="toast" role="status">편집 내용이 저장됐어요</div>
                         <button class="hbar" id="homeBar" aria-label="홈으로"></button>
                     </div>
-                    <div class="ig ig-home-mode" id="instagram" role="dialog" aria-label="인스타그램 시뮬레이터">
+                    <div class="ig ig-home-mode" id="instagram" role="dialog" aria-label="인스타그램 시뮬레이터" inert="">
                         <header class="ig-top">
                             <button id="igHeaderPlus" aria-label="만들기"><svg class="ig-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M12 4v16M4 12h16"></path>
@@ -781,7 +781,7 @@ body:not(.reader-mode) .stage { width:var(--preview-w,393px)!important; height:v
                         <button class="ig-homebar" id="igHomeBar" title="홈 화면으로"></button>
                     </div>
                     <!-- LOCK -->
-                    <div class="lock" id="lock">
+                    <div class="lock" id="lock" inert="">
                         <div class="wall custom-wallpaper" aria-hidden="true" style="background-image: url(&quot;images/phone-wallpaper.webp&quot;);"></div>
                         <div class="lock-main" id="lockMain" role="button" tabindex="0" aria-label="잠금 해제하려면 탭하세요">
                             <svg class="lock-ic" width="16" height="20" viewBox="0 0 16 20" fill="#fff" aria-hidden="true">
@@ -821,7 +821,7 @@ body:not(.reader-mode) .stage { width:var(--preview-w,393px)!important; height:v
                         </div>
                         <div class="hbar" aria-hidden="true"></div>
                     </div>
-                <section id="utilityApp"><button id="phoneExit" type="button" aria-label="홈 화면으로 돌아가기">‹</button><header class="ut-head"><button id="utBack">‹ 뒤로</button><strong id="utTitle"></strong><button id="utClose">완료</button></header><div id="utBody" class="ut-body"></div><footer id="utFoot" class="ut-foot"></footer><button type="button" id="utHomeIndicator" aria-label="홈 화면으로 돌아가기"></button></section></div>
+                <section id="utilityApp" inert=""><button id="phoneExit" type="button" aria-label="홈 화면으로 돌아가기">‹</button><header class="ut-head"><button id="utBack">‹ 뒤로</button><strong id="utTitle"></strong><button id="utClose">완료</button></header><div id="utBody" class="ut-body"></div><footer id="utFoot" class="ut-foot"></footer><button type="button" id="utHomeIndicator" aria-label="홈 화면으로 돌아가기"></button></section></div>
             </div>
         </div>
         <script>
